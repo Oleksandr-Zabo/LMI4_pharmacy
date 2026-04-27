@@ -1,0 +1,54 @@
+﻿@{
+    ViewData["Title"] = "Симулятор аптеки";
+}
+
+<div class="p-4 p-md-5 mb-4 bg-light rounded-3 border">
+    <div class="container-fluid py-2">
+        <h1 class="display-6 fw-bold">Симулятор аптеки</h1>
+        <p class="col-md-10 fs-6 mb-3">
+            Веб-додаток для базових процесів аптеки: облік ліків, контроль прострочених позицій,
+            створення замовлень та видача клієнтам.
+        </p>
+        <div class="d-flex flex-wrap gap-2">
+            <a class="btn btn-primary" asp-controller="Medicines" asp-action="Index">Перейти до ліків</a>
+            <a class="btn btn-outline-danger" asp-controller="Medicines" asp-action="Expired">Прострочені ліки</a>
+            <a class="btn btn-outline-secondary" asp-controller="Orders" asp-action="Index">Замовлення</a>
+            <a class="btn btn-outline-success" asp-controller="Orders" asp-action="Pickup">Видача</a>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-md-6 col-lg-3">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <h2 class="h5">Ліки</h2>
+                <p class="mb-0">Перегляд поточних залишків, опису, цін і термінів придатності.</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-lg-3">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <h2 class="h5">Прострочені ліки</h2>
+                <p class="mb-0">Швидкий перегляд препаратів із завершеним терміном придатності.</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-lg-3">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <h2 class="h5">Замовлення</h2>
+                <p class="mb-0">Створення замовлення з кількома різними препаратами.</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-lg-3">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <h2 class="h5">Видача</h2>
+                <p class="mb-0">Пошук клієнта та оформлення видачі замовлення.</p>
+            </div>
+        </div>
+    </div>
+</div>
