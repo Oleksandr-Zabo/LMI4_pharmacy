@@ -26,9 +26,23 @@ public class EfMedicineStore : IMedicineStore
 
     public MedicineItem Add(MedicineItem medicine)
     {
+        medicine.EnsureGuid();
         _db.Medicines.Add(medicine);
         _db.SaveChanges();
         return medicine;
+    }
+
+    public bool DeleteById(int id)
+    {
+        var medicine = _db.Medicines.FirstOrDefault(x => x.Id == id);
+        if (medicine is null)
+        {
+            return false;
+        }
+
+        _db.Medicines.Remove(medicine);
+        _db.SaveChanges();
+        return true;
     }
 
     public bool DeleteExpiredById(int id)

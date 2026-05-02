@@ -29,9 +29,21 @@ public class MedicinesController : Controller
         return View(medicines.ToList());
     }
 
+    [HttpGet]
+    public IActionResult Photo(int id)
+    {
+        var medicine = _medicineStore.GetAll().FirstOrDefault(x => x.Id == id);
+        if (medicine?.HasPhoto != true)
+        {
+            return NotFound();
+        }
+
+        return File(medicine.PhotoData!, medicine.PhotoContentType ?? "image/jpeg");
+    }
+
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public IActionResult Create(MedicineItem medicine)
+    public async Task<IActionResult> Create(MedicineItem medicine, IFormFile? photo)
     {
         var priceRaw = Request.Form["UnitPrice"].ToString();
         var expiryRaw = Request.Form["ExpiryDate"].ToString();
@@ -74,6 +86,14 @@ public class MedicinesController : Controller
             medicine.ExpiryDate = parsedDate.Date;
         }
 
+        if (photo is not null && photo.Length > 0)
+        {
+            using var memory = new MemoryStream();
+            await photo.CopyToAsync(memory);
+            medicine.PhotoData = memory.ToArray();
+            medicine.PhotoContentType = string.IsNullOrWhiteSpace(photo.ContentType) ? "image/jpeg" : photo.ContentType;
+        }
+
         if (!ModelState.IsValid)
         {
             var medicines = _medicineStore.GetAll();
@@ -83,6 +103,22 @@ public class MedicinesController : Controller
 
         _medicineStore.Add(medicine);
         TempData["Success"] = "Нові ліки додано.";
+        return RedirectToAction(nameof(Index));
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public IActionResult Delete(int id)
+    {
+        if (_medicineStore.DeleteById(id))
+        {
+            TempData["Success"] = "Ліки видалено.";
+        }
+        else
+        {
+            TempData["Error"] = "Ліки не знайдено.";
+        }
+
         return RedirectToAction(nameof(Index));
     }
 

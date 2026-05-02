@@ -6,6 +6,8 @@ public class PharmacyOrder
 {
     public int Id { get; set; }
 
+    public Guid OrderGuid { get; set; }
+
     [Required(ErrorMessage = "Вкажіть ім’я клієнта")]
     [StringLength(100)]
     [Display(Name = "Ім’я клієнта")]
@@ -25,4 +27,12 @@ public class PharmacyOrder
     public decimal Total => Items.Sum(x => x.Total);
 
     public string MedicinesSummary => string.Join(", ", Items.Select(x => $"{x.MedicineName} x{x.Quantity}"));
+
+    public void EnsureGuid()
+    {
+        if (OrderGuid == Guid.Empty)
+        {
+            OrderGuid = Guid.NewGuid();
+        }
+    }
 }

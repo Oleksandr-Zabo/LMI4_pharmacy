@@ -18,7 +18,7 @@
 <div class="card shadow-sm mb-4">
     <div class="card-header">Додати нові ліки</div>
     <div class="card-body">
-        <form asp-action="Create" method="post" class="row g-3">
+        <form asp-action="Create" method="post" enctype="multipart/form-data" class="row g-3">
             @Html.AntiForgeryToken()
             <div asp-validation-summary="All" class="text-danger"></div>
             <div class="col-md-4">
@@ -46,6 +46,10 @@
                 <input id="ExpiryDate" name="ExpiryDate" type="date" class="form-control" />
                 <span class="text-danger field-validation-valid" data-valmsg-for="ExpiryDate" data-valmsg-replace="true"></span>
             </div>
+            <div class="col-md-3">
+                <label for="Photo" class="form-label">Фото ліків</label>
+                <input id="Photo" name="Photo" type="file" accept="image/*" class="form-control" />
+            </div>
             <div class="col-md-3 d-flex align-items-end">
                 <button type="submit" class="btn btn-primary w-100">Додати</button>
             </div>
@@ -67,18 +71,20 @@
         <thead>
             <tr>
                 <th>#</th>
+                <th>Фото</th>
                 <th>Назва</th>
                 <th>Опис</th>
                 <th>Кількість</th>
                 <th>Ціна</th>
                 <th>Термін придатності</th>
                 <th>Статус</th>
+                <th>Дія</th>
             </tr>
         </thead>
         <tbody>
         @if (Model.Count == 0)
         {
-            <tr><td colspan="7" class="text-center text-muted">Ліків не знайдено</td></tr>
+            <tr><td colspan="9" class="text-center text-muted">Ліків не знайдено</td></tr>
         }
         else
         {
@@ -86,6 +92,16 @@
             {
                 <tr>
                     <td>@medicine.Id</td>
+                    <td>
+                        @if (medicine.HasPhoto)
+                        {
+                            <img src="@Url.Action("Photo", "Medicines", new { id = medicine.Id })" alt="Фото" style="width:48px;height:48px;object-fit:cover;border-radius:6px;" />
+                        }
+                        else
+                        {
+                            <span class="text-muted">—</span>
+                        }
+                    </td>
                     <td>@medicine.Name</td>
                     <td>@(string.IsNullOrWhiteSpace(medicine.Description) ? "—" : medicine.Description)</td>
                     <td>@medicine.Quantity</td>
@@ -100,6 +116,13 @@
                         {
                             <span class="badge bg-success">Актуально</span>
                         }
+                    </td>
+                    <td>
+                        <form asp-action="Delete" method="post" onsubmit="return confirm('Видалити ці ліки?');">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="id" value="@medicine.Id" />
+                            <button type="submit" class="btn btn-sm btn-outline-danger">Видалити</button>
+                        </form>
                     </td>
                 </tr>
             }

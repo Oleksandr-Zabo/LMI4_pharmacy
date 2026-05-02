@@ -6,6 +6,8 @@ public class MedicineItem
 {
     public int Id { get; set; }
 
+    public Guid MedicineGuid { get; set; }
+
     [Required(ErrorMessage = "Вкажіть назву ліків")]
     [StringLength(120)]
     [Display(Name = "Назва")]
@@ -28,5 +30,20 @@ public class MedicineItem
     [Display(Name = "Термін придатності")]
     public DateTime? ExpiryDate { get; set; }
 
+    [Display(Name = "Фото")]
+    public byte[]? PhotoData { get; set; }
+
+    [StringLength(100)]
+    public string? PhotoContentType { get; set; }
+
     public bool IsExpired => ExpiryDate.HasValue && ExpiryDate.Value.Date < DateTime.Today;
+    public bool HasPhoto => PhotoData is { Length: > 0 };
+
+    public void EnsureGuid()
+    {
+        if (MedicineGuid == Guid.Empty)
+        {
+            MedicineGuid = Guid.NewGuid();
+        }
+    }
 }

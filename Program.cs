@@ -12,7 +12,7 @@ namespace pharmacy
             // Add services to the container.
             builder.Services.AddControllersWithViews(options =>
             {
-                options.ModelBindingMessageProvider.SetValueMustNotBeNullAccessor(_ => "Поле є обов’язковим.");
+                options.ModelBindingMessageProvider.SetValueMustNotBeNullAccessor(_ => "Поле є обов'язковим.");
                 options.ModelBindingMessageProvider.SetAttemptedValueIsInvalidAccessor((value, fieldName) =>
                     $"Некоректне значення для поля «{fieldName}».");
                 options.ModelBindingMessageProvider.SetNonPropertyAttemptedValueIsInvalidAccessor(value =>
@@ -30,7 +30,7 @@ namespace pharmacy
             using (var scope = app.Services.CreateScope())
             {
                 var db = scope.ServiceProvider.GetRequiredService<PharmacyDbContext>();
-                db.Database.EnsureCreated();
+                db.Database.Migrate();
                 DbInitializer.Seed(db);
             }
 

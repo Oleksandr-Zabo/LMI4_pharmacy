@@ -60,9 +60,15 @@
                                     var item = Model.NewOrder.Items[i];
                                     var med = Model.AvailableMedicines.FirstOrDefault(x => x.Name.Equals(item.MedicineName, StringComparison.OrdinalIgnoreCase));
                                     var stock = med?.Quantity ?? 0;
-                                    <tr data-name="@item.MedicineName" data-price="@item.UnitPrice.ToString(System.Globalization.CultureInfo.InvariantCulture)" data-stock="@stock" data-prev-qty="@item.Quantity">
+                                    <tr data-name="@item.MedicineName" data-price="@item.UnitPrice.ToString(System.Globalization.CultureInfo.InvariantCulture)" data-stock="@stock" data-prev-qty="@item.Quantity" data-photo-url="@(med is null ? string.Empty : Url.Action("Photo", "Medicines", new { id = med.Id }) ?? string.Empty)">
                                         <td>
-                                            <input name="NewOrder.Items[@i].MedicineName" value="@item.MedicineName" class="form-control-plaintext" readonly />
+                                            <div class="d-flex align-items-center gap-2">
+                                                @if (med?.HasPhoto == true)
+                                                {
+                                                    <img src="@Url.Action("Photo", "Medicines", new { id = med.Id })" alt="Фото" style="width:36px;height:36px;object-fit:cover;border-radius:6px;" />
+                                                }
+                                                <input name="NewOrder.Items[@i].MedicineName" value="@item.MedicineName" class="form-control-plaintext" readonly />
+                                            </div>
                                         </td>
                                         <td>
                                             <input name="NewOrder.Items[@i].Quantity" value="@item.Quantity" type="number" min="1" class="form-control quantity-input" oninput="onQuantityInput(this)" onchange="onQuantityInput(this)" />
@@ -150,13 +156,17 @@
                                 data-name="@medicine.Name"
                                 data-price="@medicine.UnitPrice?.ToString(System.Globalization.CultureInfo.InvariantCulture)"
                                 data-stock="@medicine.Quantity"
+                                data-photo-url="@Url.Action("Photo", "Medicines", new { id = medicine.Id })"
                                 onclick="addMedicineFromCatalog(this)">
-                            <div class="d-flex justify-content-between align-items-start">
-                                <span>
-                                    <strong>@medicine.Name</strong><br />
-                                    <small class="text-muted">@(string.IsNullOrWhiteSpace(medicine.Description) ? "—" : medicine.Description)</small><br />
-                                    <small class="text-secondary">Залишок: <span class="stock-value">@medicine.Quantity</span> шт.</small>
-                                </span>
+                            <div class="d-flex justify-content-between align-items-start gap-2">
+                                <div class="d-flex align-items-start gap-2">
+                                    <img src="@Url.Action("Photo", "Medicines", new { id = medicine.Id })" alt="Фото" style="width:42px;height:42px;object-fit:cover;border-radius:6px;" onerror="this.style.display='none'" />
+                                    <span>
+                                        <strong>@medicine.Name</strong><br />
+                                        <small class="text-muted">@(string.IsNullOrWhiteSpace(medicine.Description) ? "—" : medicine.Description)</small><br />
+                                        <small class="text-secondary">Залишок: <span class="stock-value">@medicine.Quantity</span> шт.</small>
+                                    </span>
+                                </div>
                                 <span class="badge bg-secondary">@medicine.UnitPrice?.ToString("0.00")</span>
                             </div>
                         </button>
@@ -281,8 +291,9 @@
                 row.setAttribute('data-price', price.toFixed(2));
                 row.setAttribute('data-stock', String(stock));
                 row.setAttribute('data-prev-qty', '1');
+                row.setAttribute('data-photo-url', button.getAttribute('data-photo-url') || '');
                 row.innerHTML =
-                    `<td><input name="NewOrder.Items[${index}].MedicineName" value="${name}" class="form-control-plaintext" readonly /></td>` +
+                    `<td><div class="d-flex align-items-center gap-2">${button.getAttribute('data-photo-url') ? `<img src="${button.getAttribute('data-photo-url')}" alt="Фото" style="width:36px;height:36px;object-fit:cover;border-radius:6px;" onerror="this.style.display='none'" />` : ''}<input name="NewOrder.Items[${index}].MedicineName" value="${name}" class="form-control-plaintext" readonly /></div></td>` +
                     `<td><input name="NewOrder.Items[${index}].Quantity" value="1" type="number" min="1" class="form-control quantity-input" oninput="onQuantityInput(this)" onchange="onQuantityInput(this)" /></td>` +
                     `<td><input name="NewOrder.Items[${index}].UnitPrice" value="${price.toFixed(2)}" type="number" class="form-control-plaintext" readonly /></td>` +
                     `<td class="row-total">${price.toFixed(2)}</td>` +
