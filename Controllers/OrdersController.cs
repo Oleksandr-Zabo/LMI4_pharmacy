@@ -1,4 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using pharmacy.Data;
 using pharmacy.Models;
 using pharmacy.Services;
 using System.Text.RegularExpressions;
@@ -9,11 +11,15 @@ public class OrdersController : Controller
 {
     private readonly IOrderStore _orderStore;
     private readonly IMedicineStore _medicineStore;
+    private readonly PharmacyDbContext _db;
+    private readonly UkrainianTextNormalizer _textNormalizer;
 
-    public OrdersController(IOrderStore orderStore, IMedicineStore medicineStore)
+    public OrdersController(IOrderStore orderStore, IMedicineStore medicineStore, PharmacyDbContext db, UkrainianTextNormalizer textNormalizer)
     {
         _orderStore = orderStore;
         _medicineStore = medicineStore;
+        _db = db;
+        _textNormalizer = textNormalizer;
     }
 
     [HttpGet]
@@ -21,6 +27,27 @@ public class OrdersController : Controller
     {
         var model = BuildCreateOrderViewModel(medicineCatalogSearch);
         return View(model);
+    }
+
+    [HttpGet]
+    public IActionResult Voice(string? text)
+    {
+        var model = BuildVoiceOrderViewModel(text);
+        return View(model);
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public IActionResult VoiceSearch(string recognizedText)
+    {
+        return RedirectToAction(nameof(Voice), new { text = recognizedText });
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public IActionResult UseVoiceSelection(string selectedMedicineName)
+    {
+        return RedirectToAction(nameof(Index), new { medicineCatalogSearch = selectedMedicineName });
     }
 
     [HttpGet]
@@ -102,7 +129,8 @@ public class OrdersController : Controller
                 ModelState.AddModelError("NewOrder.Items", $"Для '{medicine.Name}' доступно лише {medicine.Quantity} шт.");
             }
 
-            item.UnitPrice = medicine.UnitPrice!.Value;
+            item.MedicineGuid = medicine.MedicineGuid;
+            item.UnitPrice = medicine.UnitPrice ?? 0m;
         }
 
         model.NewOrder.Items = normalizedItems;
@@ -151,7 +179,8 @@ public class OrdersController : Controller
         if (!string.IsNullOrWhiteSpace(medicineCatalogSearch))
         {
             medicines = medicines.Where(x => x.Name.Contains(medicineCatalogSearch, StringComparison.OrdinalIgnoreCase)
-                || (x.Description ?? string.Empty).Contains(medicineCatalogSearch, StringComparison.OrdinalIgnoreCase));
+                || (x.Description ?? string.Empty).Contains(medicineCatalogSearch, StringComparison.OrdinalIgnoreCase)
+                || (x.Category ?? string.Empty).Contains(medicineCatalogSearch, StringComparison.OrdinalIgnoreCase));
         }
 
         return new CreateOrderViewModel
@@ -165,6 +194,47 @@ public class OrdersController : Controller
                 Status = OrderStatus.Ordered
             }
         };
+    }
+
+    private VoiceOrderViewModel BuildVoiceOrderViewModel(string? text)
+    {
+        var normalizedTokens = _textNormalizer.Tokenize(text);
+        var inputTokenSet = normalizedTokens.ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var normalized = string.Join(' ', normalizedTokens);
+
+        var matchedSymptoms = _db.Symptoms
+            .AsNoTracking()
+            .ToList()
+            .Where(symptom => MatchesSymptom(symptom, inputTokenSet))
+            .OrderBy(symptom => symptom.Name)
+            .ToList();
+
+        var symptomIds = matchedSymptoms.Select(x => x.Id).ToList();
+        var suggestedMedicines = _db.Medicines
+            .AsNoTracking()
+            .Include(x => x.MedicineSymptoms)
+                .ThenInclude(x => x.Symptom)
+            .Where(x => x.ExpiryDate.HasValue && x.ExpiryDate.Value.Date >= DateTime.Today && x.Quantity > 0 && x.UnitPrice.HasValue && x.UnitPrice.Value > 0)
+            .Where(x => x.MedicineSymptoms.Any(ms => symptomIds.Contains(ms.SymptomId)))
+            .OrderByDescending(x => x.MedicineSymptoms.Count(ms => symptomIds.Contains(ms.SymptomId)))
+            .ThenBy(x => x.Name)
+            .Take(6)
+            .ToList();
+
+        return new VoiceOrderViewModel
+        {
+            RecognizedText = text,
+            NormalizedText = normalized,
+            MatchedSymptoms = matchedSymptoms,
+            SuggestedMedicines = suggestedMedicines,
+            SelectedMedicineName = suggestedMedicines.FirstOrDefault()?.Name
+        };
+    }
+
+    private bool MatchesSymptom(Symptom symptom, ISet<string> tokens)
+    {
+        var symptomTokens = _textNormalizer.Tokenize($"{symptom.Name} {symptom.SearchTerms} {symptom.Description}");
+        return symptomTokens.Any(tokens.Contains);
     }
 
     private static bool MatchesWildcardPattern(string source, string pattern)

@@ -17,6 +17,30 @@ public class MedicineItem
     [Display(Name = "Опис")]
     public string? Description { get; set; }
 
+    [StringLength(150)]
+    [Display(Name = "Діюча речовина")]
+    public string? ActiveIngredient { get; set; }
+
+    [StringLength(100)]
+    [Display(Name = "Форма")]
+    public string? Form { get; set; }
+
+    [StringLength(100)]
+    [Display(Name = "Дозування")]
+    public string? Dosage { get; set; }
+
+    [StringLength(150)]
+    [Display(Name = "Виробник")]
+    public string? Manufacturer { get; set; }
+
+    [StringLength(120)]
+    [Display(Name = "Категорія")]
+    public string? Category { get; set; }
+
+    [StringLength(200)]
+    [Display(Name = "Умови зберігання")]
+    public string? Storage { get; set; }
+
     [Range(0, 100000, ErrorMessage = "Кількість має бути від 0")]
     [Display(Name = "Кількість")]
     public int Quantity { get; set; }
@@ -35,6 +59,8 @@ public class MedicineItem
 
     [StringLength(100)]
     public string? PhotoContentType { get; set; }
+
+    public List<MedicineSymptom> MedicineSymptoms { get; set; } = [];
 
     public bool IsExpired => ExpiryDate.HasValue && ExpiryDate.Value.Date < DateTime.Today;
     public bool HasPhoto => PhotoData is { Length: > 0 };

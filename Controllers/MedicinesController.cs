@@ -22,7 +22,9 @@ public class MedicinesController : Controller
         if (!string.IsNullOrWhiteSpace(search))
         {
             medicines = medicines.Where(x => x.Name.Contains(search, StringComparison.OrdinalIgnoreCase)
-                || (x.Description ?? string.Empty).Contains(search, StringComparison.OrdinalIgnoreCase));
+                || (x.Description ?? string.Empty).Contains(search, StringComparison.OrdinalIgnoreCase)
+                || (x.Category ?? string.Empty).Contains(search, StringComparison.OrdinalIgnoreCase)
+                || (x.ActiveIngredient ?? string.Empty).Contains(search, StringComparison.OrdinalIgnoreCase));
         }
 
         ViewBag.Search = search;

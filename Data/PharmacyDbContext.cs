@@ -10,6 +10,8 @@ public class PharmacyDbContext : DbContext
     }
 
     public DbSet<MedicineItem> Medicines => Set<MedicineItem>();
+    public DbSet<Symptom> Symptoms => Set<Symptom>();
+    public DbSet<MedicineSymptom> MedicineSymptoms => Set<MedicineSymptom>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -23,15 +25,40 @@ public class PharmacyDbContext : DbContext
             entity.Property(x => x.Name).HasMaxLength(120);
             entity.Property(x => x.Description).HasMaxLength(300);
             entity.Property(x => x.PhotoContentType).HasMaxLength(100);
+            entity.Property(x => x.ActiveIngredient).HasMaxLength(150);
+            entity.Property(x => x.Dosage).HasMaxLength(100);
+            entity.Property(x => x.Form).HasMaxLength(80);
+            entity.Property(x => x.Manufacturer).HasMaxLength(150);
+            entity.Property(x => x.Category).HasMaxLength(120);
+            entity.Property(x => x.Storage).HasMaxLength(200);
+            entity.Property(x => x.UnitPrice).HasColumnType("decimal(18,2)");
 
             if (Database.IsSqlServer())
             {
                 entity.Property(x => x.PhotoData).HasColumnType("varbinary(max)");
             }
-            else if (Database.IsSqlite())
-            {
-                entity.Property(x => x.PhotoData).HasColumnType("BLOB");
-            }
+        });
+
+        modelBuilder.Entity<Symptom>(entity =>
+        {
+            entity.HasKey(x => x.Id);
+            entity.Property(x => x.Name).HasMaxLength(120);
+            entity.Property(x => x.SearchTerms).HasMaxLength(300);
+            entity.Property(x => x.Description).HasMaxLength(300);
+            entity.HasIndex(x => x.Name).IsUnique();
+        });
+
+        modelBuilder.Entity<MedicineSymptom>(entity =>
+        {
+            entity.HasKey(x => new { x.MedicineId, x.SymptomId });
+            entity.HasOne(x => x.Medicine)
+                .WithMany(x => x.MedicineSymptoms)
+                .HasForeignKey(x => x.MedicineId)
+                .OnDelete(DeleteBehavior.Cascade);
+            entity.HasOne(x => x.Symptom)
+                .WithMany(x => x.MedicineSymptoms)
+                .HasForeignKey(x => x.SymptomId)
+                .OnDelete(DeleteBehavior.Cascade);
         });
     }
 }

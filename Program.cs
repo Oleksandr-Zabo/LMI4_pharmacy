@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using pharmacy.Data;
+using pharmacy.Services;
 
 namespace pharmacy
 {
@@ -21,17 +22,17 @@ namespace pharmacy
                     $"Некоректне значення для поля «{fieldName}».");
             });
             builder.Services.AddDbContext<PharmacyDbContext>(options =>
-                options.UseSqlite(builder.Configuration.GetConnectionString("DefaultConnection")));
-            builder.Services.AddSingleton<pharmacy.Services.IOrderStore, pharmacy.Services.InMemoryOrderStore>();
-            builder.Services.AddScoped<pharmacy.Services.IMedicineStore, pharmacy.Services.EfMedicineStore>();
+                options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+            builder.Services.AddSingleton<IOrderStore, InMemoryOrderStore>();
+            builder.Services.AddScoped<IMedicineStore, EfMedicineStore>();
+            builder.Services.AddScoped<UkrainianTextNormalizer>();
 
             var app = builder.Build();
 
             using (var scope = app.Services.CreateScope())
             {
                 var db = scope.ServiceProvider.GetRequiredService<PharmacyDbContext>();
-                db.Database.Migrate();
-                DbInitializer.Seed(db);
+                DbInitializer.PrepareDatabase(db);
             }
 
             // Configure the HTTP request pipeline.

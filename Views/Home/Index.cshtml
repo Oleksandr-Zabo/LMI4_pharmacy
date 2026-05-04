@@ -2,18 +2,28 @@
     ViewData["Title"] = "Симулятор аптеки";
 }
 
+@if (TempData["Success"] is string success)
+{
+    <div class="alert alert-success" role="alert">@success</div>
+}
+
 <div class="p-4 p-md-5 mb-4 bg-light rounded-3 border">
     <div class="container-fluid py-2">
         <h1 class="display-6 fw-bold">Симулятор аптеки</h1>
         <p class="col-md-10 fs-6 mb-3">
             Веб-додаток для базових процесів аптеки: облік ліків, контроль прострочених позицій,
-            створення замовлень та видача клієнтам.
+            створення замовлень, голосовий пошук та видача клієнтам.
         </p>
         <div class="d-flex flex-wrap gap-2">
             <a class="btn btn-primary" asp-controller="Medicines" asp-action="Index">Перейти до ліків</a>
             <a class="btn btn-outline-danger" asp-controller="Medicines" asp-action="Expired">Прострочені ліки</a>
             <a class="btn btn-outline-secondary" asp-controller="Orders" asp-action="Index">Замовлення</a>
+            <a class="btn btn-outline-success" asp-controller="Orders" asp-action="Voice">Замовити голосом</a>
             <a class="btn btn-outline-success" asp-controller="Orders" asp-action="Pickup">Видача</a>
+            <form asp-controller="Home" asp-action="RecreateDatabase" method="post" class="d-inline">
+                @Html.AntiForgeryToken()
+                <button type="submit" class="btn btn-warning" onclick="return confirm('Пересоздати базу даних? Усі поточні дані будуть видалені.');">Пересоздати БД</button>
+            </form>
         </div>
     </div> 
 </div>
@@ -46,8 +56,8 @@
     <div class="col-md-6 col-lg-3">
         <div class="card shadow-sm h-100">
             <div class="card-body">
-                <h2 class="h5">Видача</h2>
-                <p class="mb-0">Пошук клієнта та оформлення видачі замовлення.</p>
+                <h2 class="h5">Голосовий ввід</h2>
+                <p class="mb-0">Розпізнавання симптомів і підбір ліків за ними.</p>
             </div>
         </div>
     </div>

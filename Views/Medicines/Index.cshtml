@@ -32,6 +32,26 @@
                 <span class="text-danger field-validation-valid" data-valmsg-for="Description" data-valmsg-replace="true"></span>
             </div>
             <div class="col-md-2">
+                <label for="ActiveIngredient" class="form-label">Діюча речовина</label>
+                <input id="ActiveIngredient" name="ActiveIngredient" class="form-control" />
+            </div>
+            <div class="col-md-2">
+                <label for="Form" class="form-label">Форма</label>
+                <input id="Form" name="Form" class="form-control" />
+            </div>
+            <div class="col-md-2">
+                <label for="Dosage" class="form-label">Дозування</label>
+                <input id="Dosage" name="Dosage" class="form-control" />
+            </div>
+            <div class="col-md-2">
+                <label for="Manufacturer" class="form-label">Виробник</label>
+                <input id="Manufacturer" name="Manufacturer" class="form-control" />
+            </div>
+            <div class="col-md-2">
+                <label for="Category" class="form-label">Категорія</label>
+                <input id="Category" name="Category" class="form-control" />
+            </div>
+            <div class="col-md-2">
                 <label for="Quantity" class="form-label">Кількість</label>
                 <input id="Quantity" name="Quantity" type="number" min="0" class="form-control" value="1" />
                 <span class="text-danger field-validation-valid" data-valmsg-for="Quantity" data-valmsg-replace="true"></span>
@@ -59,7 +79,7 @@
 
 <form method="get" class="row g-2 mb-3">
     <div class="col-md-4">
-        <input name="search" value="@ViewBag.Search" class="form-control" placeholder="Пошук за назвою або описом" />
+        <input name="search" value="@ViewBag.Search" class="form-control" placeholder="Пошук за назвою, описом або симптомами" />
     </div>
     <div class="col-md-2">
         <button type="submit" class="btn btn-outline-secondary w-100">Пошук</button>
@@ -102,8 +122,14 @@
                             <span class="text-muted">—</span>
                         }
                     </td>
-                    <td>@medicine.Name</td>
-                    <td>@(string.IsNullOrWhiteSpace(medicine.Description) ? "—" : medicine.Description)</td>
+                    <td>
+                        <strong>@medicine.Name</strong><br />
+                        <small class="text-muted">@(string.IsNullOrWhiteSpace(medicine.ActiveIngredient) ? "" : medicine.ActiveIngredient)</small>
+                    </td>
+                    <td>
+                        <div>@(string.IsNullOrWhiteSpace(medicine.Description) ? "—" : medicine.Description)</div>
+                        <small class="text-muted">@medicine.Category @medicine.Form @medicine.Dosage</small>
+                    </td>
                     <td>@medicine.Quantity</td>
                     <td>@medicine.UnitPrice?.ToString("0.00")</td>
                     <td>@medicine.ExpiryDate?.ToString("dd.MM.yyyy")</td>
