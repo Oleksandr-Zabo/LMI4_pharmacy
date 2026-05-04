@@ -1,0 +1,17 @@
+@startuml
+start
+:Open "Orders" page;
+:Enter customer name and phone;
+:Select medicines;
+:Enter quantities;
+:Validate selected medicines;
+if (All items valid?) then (yes)
+  :Calculate total price;
+  :Create order;
+  :Save to order store;
+  :Show success message;
+else (no)
+  :Show validation errors;
+endif
+stop
+@enduml

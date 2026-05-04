@@ -1,0 +1,13 @@
+@startuml
+start
+:Open "Pickup" page;
+:Load orders from store;
+:Filter by customer name / phone if entered;
+:Show matching orders;
+if (Select order to pick up?) then (yes)
+  :Mark order as picked up;
+  :Show success message;
+else (no)
+endif
+stop
+@enduml

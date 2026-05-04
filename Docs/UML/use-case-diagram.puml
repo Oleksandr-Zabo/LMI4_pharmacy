@@ -1,0 +1,40 @@
+@startuml
+left to right direction
+skinparam packageStyle rectangle
+
+actor "Клієнт" as Customer
+actor "Фармацевт" as Pharmacist
+actor "Адміністратор" as Admin
+
+rectangle "Pharmacy App" {
+  usecase "Переглянути ліки" as UC1
+  usecase "Переглянути прострочені ліки" as UC2
+  usecase "Створити замовлення" as UC3
+  usecase "Замовити голосом\n(симптоми)" as UC4
+  usecase "Замовити голосом\n(ліки)" as UC5
+  usecase "Видати замовлення" as UC6
+  usecase "Пересоздати базу даних" as UC7
+  usecase "Додати/видалити ліки" as UC8
+}
+
+Customer --> UC1
+Customer --> UC3
+Customer --> UC4
+Customer --> UC5
+
+Pharmacist --> UC1
+Pharmacist --> UC2
+Pharmacist --> UC3
+Pharmacist --> UC4
+Pharmacist --> UC5
+Pharmacist --> UC6
+Pharmacist --> UC8
+
+Admin --> UC7
+Admin --> UC8
+
+UC3 .> UC1 : <<include>>
+UC4 .> UC1 : <<include>>
+UC5 .> UC3 : <<extend>>
+UC6 .> UC3 : <<include>>
+@enduml

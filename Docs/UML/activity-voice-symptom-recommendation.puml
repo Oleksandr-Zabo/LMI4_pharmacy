@@ -1,0 +1,16 @@
+@startuml
+start
+:Open "Voice order" page;
+:Speak symptoms into input field;
+:Normalize and tokenize text;
+:Match symptoms against dictionary;
+if (Symptoms found?) then (yes)
+  :Find medicines linked to matched symptoms;
+  :Build recommended order list;
+  :Calculate total price;
+  :Show recommended medicines and prompt;
+else (no)
+  :Show help prompt;
+endif
+stop
+@enduml

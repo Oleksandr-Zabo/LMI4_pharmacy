@@ -1,0 +1,11 @@
+@startuml
+start
+:Open "Medicines" page;
+:Load available medicines;
+if (Search text entered?) then (yes)
+  :Filter by name / description / category / ingredient;
+else (no)
+endif
+:Show medicine list;
+stop
+@enduml

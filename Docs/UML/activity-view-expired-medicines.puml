@@ -1,0 +1,20 @@
+@startuml
+start
+:Open "Expired medicines" page;
+:Load medicines from store;
+:Check expiry date;
+if (Any expired medicines?) then (yes)
+  :Show expired medicines list;
+  if (Delete one item?) then (yes)
+    :Delete selected item;
+  else (no)
+  endif
+  if (Delete all expired?) then (yes)
+    :Delete all expired items;
+  else (no)
+  endif
+else (no)
+  :Show empty state;
+endif
+stop
+@enduml

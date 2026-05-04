@@ -1,0 +1,22 @@
+@startuml
+start
+:Open "Voice order" page;
+:Speak medicine name(s) and optional quantity;
+:Normalize and parse text;
+:Find medicine matches;
+if (Medicine found?) then (yes)
+  :Parse quantity (default = 1);
+  :Build one order with one or more items;
+  :Validate stock and expiry;
+  if (Valid?) then (yes)
+    :Create order;
+    :Save to order store;
+    :Show success message and total;
+  else (no)
+    :Show error message;
+  endif
+else (no)
+  :Show not found message;
+endif
+stop
+@enduml

@@ -1,0 +1,10 @@
+@startuml
+start
+:Open home page;
+:Click "Recreate database";
+:Drop existing database;
+:Run migrations;
+:Seed initial data;
+:Show success message;
+stop
+@enduml
