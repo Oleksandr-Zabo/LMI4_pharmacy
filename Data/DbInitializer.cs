@@ -1,5 +1,4 @@
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Data.SqlClient;
 using pharmacy.Models;
 
 namespace pharmacy.Data;
@@ -8,15 +7,7 @@ public static class DbInitializer
 {
     public static void PrepareDatabase(PharmacyDbContext db)
     {
-        try
-        {
-            db.Database.Migrate();
-        }
-        catch
-        {
-            db.Database.EnsureDeleted();
-            db.Database.Migrate();
-        }
+        db.Database.Migrate();
 
         Seed(db);
     }

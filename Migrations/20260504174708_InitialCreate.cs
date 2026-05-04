@@ -1,34 +1,36 @@
-using System;
+﻿using System;
 using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
 
 namespace pharmacy.Migrations
 {
-    public partial class AddGuidsAndMedicinePhoto : Migration
+    /// <inheritdoc />
+    public partial class InitialCreate : Migration
     {
+        /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.CreateTable(
                 name: "Medicines",
                 columns: table => new
                 {
-                    Id = table.Column<int>(nullable: false)
+                    Id = table.Column<int>(type: "int", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
-                    MedicineGuid = table.Column<Guid>(nullable: false),
-                    Name = table.Column<string>(maxLength: 120, nullable: false),
-                    Description = table.Column<string>(maxLength: 300, nullable: true),
-                    ActiveIngredient = table.Column<string>(maxLength: 150, nullable: true),
-                    Form = table.Column<string>(maxLength: 80, nullable: true),
-                    Dosage = table.Column<string>(maxLength: 100, nullable: true),
-                    Manufacturer = table.Column<string>(maxLength: 150, nullable: true),
-                    Category = table.Column<string>(maxLength: 120, nullable: true),
-                    Storage = table.Column<string>(maxLength: 200, nullable: true),
-                    Quantity = table.Column<int>(nullable: false),
-                    UnitPrice = table.Column<decimal>(type: "decimal(18,2)", nullable: true),
-                    ExpiryDate = table.Column<DateTime>(nullable: true),
+                    MedicineGuid = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                    Name = table.Column<string>(type: "nvarchar(120)", maxLength: 120, nullable: false),
+                    Description = table.Column<string>(type: "nvarchar(300)", maxLength: 300, nullable: true),
+                    ActiveIngredient = table.Column<string>(type: "nvarchar(150)", maxLength: 150, nullable: true),
+                    Form = table.Column<string>(type: "nvarchar(80)", maxLength: 80, nullable: true),
+                    Dosage = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
+                    Manufacturer = table.Column<string>(type: "nvarchar(150)", maxLength: 150, nullable: true),
+                    Category = table.Column<string>(type: "nvarchar(120)", maxLength: 120, nullable: true),
+                    Storage = table.Column<string>(type: "nvarchar(200)", maxLength: 200, nullable: true),
+                    Quantity = table.Column<int>(type: "int", nullable: false),
+                    UnitPrice = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
+                    ExpiryDate = table.Column<DateTime>(type: "datetime2", nullable: false),
                     PhotoData = table.Column<byte[]>(type: "varbinary(max)", nullable: true),
-                    PhotoContentType = table.Column<string>(maxLength: 100, nullable: true)
+                    PhotoContentType = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true)
                 },
                 constraints: table =>
                 {
@@ -39,11 +41,11 @@ namespace pharmacy.Migrations
                 name: "Symptoms",
                 columns: table => new
                 {
-                    Id = table.Column<int>(nullable: false)
+                    Id = table.Column<int>(type: "int", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
-                    Name = table.Column<string>(maxLength: 120, nullable: false),
-                    SearchTerms = table.Column<string>(maxLength: 300, nullable: true),
-                    Description = table.Column<string>(maxLength: 300, nullable: true)
+                    Name = table.Column<string>(type: "nvarchar(120)", maxLength: 120, nullable: false),
+                    SearchTerms = table.Column<string>(type: "nvarchar(300)", maxLength: 300, nullable: true),
+                    Description = table.Column<string>(type: "nvarchar(300)", maxLength: 300, nullable: true)
                 },
                 constraints: table =>
                 {
@@ -54,8 +56,8 @@ namespace pharmacy.Migrations
                 name: "MedicineSymptoms",
                 columns: table => new
                 {
-                    MedicineId = table.Column<int>(nullable: false),
-                    SymptomId = table.Column<int>(nullable: false)
+                    MedicineId = table.Column<int>(type: "int", nullable: false),
+                    SymptomId = table.Column<int>(type: "int", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -92,6 +94,7 @@ namespace pharmacy.Migrations
                 unique: true);
         }
 
+        /// <inheritdoc />
         protected override void Down(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.DropTable(
